@@ -1,0 +1,6 @@
+{
+  "name": "Turbo Gyro Kart 3D",
+  "description": "3D 活力動漫手機陀螺儀卡丁車競速遊戲：10 台賽車 3 圈對決、3 種難度與 8 種主題風景、5 種賽道外地形減速、三級碰撞物理與單機前 5 名排行榜。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
