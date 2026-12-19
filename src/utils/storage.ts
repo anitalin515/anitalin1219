@@ -67,9 +67,15 @@ export function loadDriverPref(): SavedDriverPref {
     const raw = localStorage.getItem(PROFILE_PREF_KEY);
     if (!raw) return { name: '', gender: 'female' };
     const parsed = JSON.parse(raw);
+    const gender: Gender =
+      parsed.gender === 'male'
+        ? 'male'
+        : parsed.gender === 'cartoon'
+        ? 'cartoon'
+        : 'female';
     return {
       name: typeof parsed.name === 'string' ? parsed.name : '',
-      gender: parsed.gender === 'male' ? 'male' : 'female',
+      gender,
     };
   } catch {
     return { name: '', gender: 'female' };

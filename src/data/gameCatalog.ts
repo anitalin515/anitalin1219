@@ -15,6 +15,7 @@ export interface StyleDefinition {
   label: string;
   maleTitle: string;
   femaleTitle: string;
+  cartoonTitle: string;
   quote: string;
   primaryColor: string;
   secondaryColor: string;
@@ -22,6 +23,7 @@ export interface StyleDefinition {
   suitColor: string;
   hairColorMale: string;
   hairColorFemale: string;
+  hairColorCartoon: string;
   badgeColor: string;
 }
 
@@ -31,6 +33,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     label: '可愛風',
     maleTitle: '糖霜萌星車手',
     femaleTitle: '草莓甜心車手',
+    cartoonTitle: '棉花糖萌熊寶',
     quote: '可愛就是最高時速的秘密武器！',
     primaryColor: '#FF6B9D',
     secondaryColor: '#FFF0F6',
@@ -38,6 +41,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     suitColor: '#FF85B3',
     hairColorMale: '#F59E0B',
     hairColorFemale: '#FB7185',
+    hairColorCartoon: '#FDE047',
     badgeColor: '#F472B6',
   },
   youthful: {
@@ -45,6 +49,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     label: '青春風',
     maleTitle: '晴空熱血新星',
     femaleTitle: '微風元氣少女',
+    cartoonTitle: '閃電元氣小獸',
     quote: '迎著海風與陽光，全速衝破終點線！',
     primaryColor: '#0EA5E9',
     secondaryColor: '#E0F2FE',
@@ -52,6 +57,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     suitColor: '#0284C7',
     hairColorMale: '#1E293B',
     hairColorFemale: '#D97706',
+    hairColorCartoon: '#38BDF8',
     badgeColor: '#38BDF8',
   },
   sexy: {
@@ -59,6 +65,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     label: '性感風',
     maleTitle: '魅夜紅蓮車神',
     femaleTitle: '緋紅魅影女王',
+    cartoonTitle: '俏皮紅心小狐',
     quote: '連尾燈的殘影，都讓人移不開視線。',
     primaryColor: '#E11D48',
     secondaryColor: '#1E1B2E',
@@ -66,6 +73,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     suitColor: '#881337',
     hairColorMale: '#4C1D95',
     hairColorFemale: '#BE123C',
+    hairColorCartoon: '#FB7185',
     badgeColor: '#FB7185',
   },
   handsome: {
@@ -73,6 +81,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     label: '帥氣風',
     maleTitle: '疾風銀翼騎士',
     femaleTitle: '酷颯烈焰女爵',
+    cartoonTitle: '旋風酷狼隊長',
     quote: '彎道超車只需要一秒鐘的帥氣。',
     primaryColor: '#F97316',
     secondaryColor: '#0F172A',
@@ -80,6 +89,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     suitColor: '#1E293B',
     hairColorMale: '#0F172A',
     hairColorFemale: '#334155',
+    hairColorCartoon: '#FB923C',
     badgeColor: '#FB923C',
   },
   elite: {
@@ -87,6 +97,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     label: '精英風',
     maleTitle: '皇家金冠王牌',
     femaleTitle: '極智白金領航',
+    cartoonTitle: '星冠機甲小貓',
     quote: '精準路線與零失誤，才是王者的標準。',
     primaryColor: '#7C3AED',
     secondaryColor: '#F8FAFC',
@@ -94,6 +105,7 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
     suitColor: '#312E81',
     hairColorMale: '#CBD5E1',
     hairColorFemale: '#E2E8F0',
+    hairColorCartoon: '#A78BFA',
     badgeColor: '#A78BFA',
   },
 };
@@ -101,7 +113,26 @@ export const CHARACTER_STYLES: Record<CharacterStyle, StyleDefinition> = {
 export const STYLE_WEIGHTS_BY_GENDER: Record<Gender, CharacterStyle[]> = {
   female: ['cute', 'youthful', 'sexy', 'handsome', 'elite'],
   male: ['handsome', 'youthful', 'elite', 'cute', 'sexy'],
+  cartoon: ['cute', 'youthful', 'handsome', 'elite', 'sexy'],
 };
+
+export function getGenderLabel(gender: Gender): string {
+  if (gender === 'male') return '男性車手';
+  if (gender === 'cartoon') return '卡通人物';
+  return '女性車手';
+}
+
+export function getStyleTitle(def: StyleDefinition, gender: Gender): string {
+  if (gender === 'male') return def.maleTitle;
+  if (gender === 'cartoon') return def.cartoonTitle;
+  return def.femaleTitle;
+}
+
+export function getStyleHairColor(def: StyleDefinition, gender: Gender): string {
+  if (gender === 'male') return def.hairColorMale;
+  if (gender === 'cartoon') return def.hairColorCartoon;
+  return def.hairColorFemale;
+}
 
 export function pickRandomStyleForGender(
   gender: Gender,
@@ -130,18 +161,18 @@ export function createDriverProfile(
     secondaryColor: def.secondaryColor,
     accentColor: def.accentColor,
     suitColor: def.suitColor,
-    hairColor: gender === 'male' ? def.hairColorMale : def.hairColorFemale,
-    title: gender === 'male' ? def.maleTitle : def.femaleTitle,
+    hairColor: getStyleHairColor(def, gender),
+    title: getStyleTitle(def, gender),
   };
 }
 
 const AI_ROSTER_SEEDS: Array<{ name: string; gender: Gender }> = [
   { name: '星野凜', gender: 'female' },
   { name: 'LeoKaze', gender: 'male' },
-  { name: '橘夏希', gender: 'female' },
+  { name: '波波熊', gender: 'cartoon' },
   { name: '龍崎隼', gender: 'male' },
   { name: 'Mina88', gender: 'female' },
-  { name: '白石拓海', gender: 'male' },
+  { name: '皮皮兔', gender: 'cartoon' },
   { name: '蘇菲亞', gender: 'female' },
   { name: 'Kenji09', gender: 'male' },
   { name: '霧島櫻', gender: 'female' },

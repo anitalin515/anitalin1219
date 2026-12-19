@@ -1,5 +1,9 @@
 import React from 'react';
-import { CHARACTER_STYLES } from '../data/gameCatalog';
+import {
+  CHARACTER_STYLES,
+  getGenderLabel,
+  getStyleHairColor,
+} from '../data/gameCatalog';
 import type { CharacterStyle, Gender } from '../types/game';
 
 interface AnimeAvatarProps {
@@ -16,7 +20,7 @@ export const AnimeAvatar: React.FC<AnimeAvatarProps> = ({
   className = '',
 }) => {
   const def = CHARACTER_STYLES[style];
-  const hair = gender === 'male' ? def.hairColorMale : def.hairColorFemale;
+  const hair = getStyleHairColor(def, gender);
   const eyeColor =
     style === 'cute'
       ? '#EC4899'
@@ -28,6 +32,111 @@ export const AnimeAvatar: React.FC<AnimeAvatarProps> = ({
       ? '#F59E0B'
       : '#7C3AED';
 
+  if (gender === 'cartoon') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 80 80"
+        fill="none"
+        className={className}
+        aria-label={`${getGenderLabel(gender)}${def.label}賽車手頭像`}
+      >
+        {/* Background crest */}
+        <rect
+          x="2"
+          y="2"
+          width="76"
+          height="76"
+          rx="16"
+          fill={def.suitColor}
+          stroke={def.accentColor}
+          strokeWidth="3"
+        />
+        <path d="M10 74 L28 6 L38 6 L20 74 Z" fill={def.primaryColor} opacity="0.45" />
+
+        {/* Cartoon racing bib/body */}
+        <path
+          d="M15 76 C18 60 28 55 40 55 C52 55 62 60 65 76 Z"
+          fill={def.primaryColor}
+          stroke="#0F172A"
+          strokeWidth="2.5"
+        />
+        <path d="M31 56 L40 69 L49 56 Z" fill={def.secondaryColor} />
+
+        {/* Round cartoon mascot ears */}
+        <circle cx="22" cy="24" r="10" fill={hair} stroke="#0F172A" strokeWidth="2.5" />
+        <circle cx="22" cy="24" r="5" fill={def.secondaryColor} />
+        <circle cx="58" cy="24" r="10" fill={hair} stroke="#0F172A" strokeWidth="2.5" />
+        <circle cx="58" cy="24" r="5" fill={def.secondaryColor} />
+
+        {/* Oversized expressive cartoon head */}
+        <ellipse
+          cx="40"
+          cy="41"
+          rx="21"
+          ry="18"
+          fill={hair}
+          stroke="#0F172A"
+          strokeWidth="2.6"
+        />
+        <ellipse cx="40" cy="45" rx="14" ry="11" fill="#FFF7ED" />
+
+        {/* Big bubbly cartoon eyes */}
+        <ellipse cx="31" cy="39" rx="5" ry="5.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        <ellipse cx="49" cy="39" rx="5" ry="5.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        <circle cx="32" cy="39.5" r="2.8" fill={eyeColor} />
+        <circle cx="48" cy="39.5" r="2.8" fill={eyeColor} />
+        <circle cx="30.8" cy="37.8" r="1.2" fill="#FFFFFF" />
+        <circle cx="46.8" cy="37.8" r="1.2" fill="#FFFFFF" />
+
+        {/* Rosy cheeks */}
+        <ellipse cx="24" cy="46" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.65" />
+        <ellipse cx="56" cy="46" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.65" />
+
+        {/* Cute button nose & happy cartoon mouth */}
+        <ellipse cx="40" cy="44" rx="2.6" ry="1.9" fill="#0F172A" />
+        <path
+          d="M35 48 Q40 53 45 48"
+          stroke="#0F172A"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+
+        {/* Style signature accessory */}
+        {style === 'cute' && (
+          <path
+            d="M32 23 L40 14 L48 23"
+            fill={def.primaryColor}
+            stroke="#FFFFFF"
+            strokeWidth="1.8"
+          />
+        )}
+        {style === 'youthful' && (
+          <path d="M24 26 Q40 16 56 26 L58 29 Q40 21 22 29 Z" fill={def.accentColor} />
+        )}
+        {style === 'sexy' && (
+          <path
+            d="M25 32 L36 33 L36 36 L25 35 Z M55 32 L44 33 L44 36 L55 35 Z"
+            fill="#0F172A"
+            opacity="0.55"
+          />
+        )}
+        {style === 'handsome' && (
+          <rect x="26" y="22" width="28" height="5" rx="2.5" fill={def.accentColor} stroke="#0F172A" strokeWidth="1.5" />
+        )}
+        {style === 'elite' && (
+          <polygon
+            points="30,22 34,11 40,18 46,11 50,22"
+            fill="#F59E0B"
+            stroke="#0F172A"
+            strokeWidth="1.6"
+          />
+        )}
+      </svg>
+    );
+  }
+
   return (
     <svg
       width={size}
@@ -35,7 +144,7 @@ export const AnimeAvatar: React.FC<AnimeAvatarProps> = ({
       viewBox="0 0 80 80"
       fill="none"
       className={className}
-      aria-label={`${gender === 'male' ? '男' : '女'}性${def.label}賽車手頭像`}
+      aria-label={`${getGenderLabel(gender)}${def.label}賽車手頭像`}
     >
       {/* Background crest */}
       <rect
@@ -58,7 +167,7 @@ export const AnimeAvatar: React.FC<AnimeAvatarProps> = ({
       />
       <path d="M32 56 L40 70 L48 56 Z" fill={def.secondaryColor} />
 
-      {/* Back Hair for female or long styles */}
+      {/* Back Hair for female */}
       {gender === 'female' && (
         <path
           d="M21 30 C16 42 18 58 24 62 L56 62 C62 58 64 42 59 30 Z"

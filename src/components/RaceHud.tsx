@@ -88,33 +88,33 @@ export const RaceHud: React.FC<RaceHudProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+    <div className="fixed inset-0 z-20 overflow-hidden pointer-events-none flex flex-col justify-between p-2.5 sm:p-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-[max(0.625rem,env(safe-area-inset-bottom))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))]">
       {/* Top Status Cluster (<= 15% height, zero backdrop-filter) */}
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-1.5 sm:gap-2 min-w-0">
         {/* Left: Rank + Lap + Timer */}
-        <div className="flex items-center gap-2 sm:gap-3 bg-slate-950/84 border border-white/15 rounded-xl px-3 py-2 shadow-lg">
-          <div className="pr-2.5 border-r border-white/15">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 bg-slate-950/84 border border-white/15 rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 shadow-lg">
+          <div className="pr-2 sm:pr-2.5 border-r border-white/15 shrink-0">
             <div className="text-[10px] sm:text-xs text-slate-400">名次</div>
-            <div className="font-display text-xl sm:text-2xl font-bold leading-none text-amber-400 font-mono-num">
+            <div className="font-display text-lg sm:text-2xl font-bold leading-none text-amber-400 font-mono-num">
               {hud.rank}
-              <span className="text-xs sm:text-sm text-slate-400 font-normal">
+              <span className="text-[11px] sm:text-sm text-slate-400 font-normal">
                 /{hud.totalRacers}
               </span>
             </div>
           </div>
 
-          <div className="pr-2.5 border-r border-white/15">
+          <div className="pr-2 sm:pr-2.5 border-r border-white/15 shrink-0">
             <div className="text-[10px] sm:text-xs text-slate-400">圈數</div>
-            <div className="font-display text-lg sm:text-xl font-bold leading-none text-white font-mono-num">
+            <div className="font-display text-base sm:text-xl font-bold leading-none text-white font-mono-num">
               {hud.lap}
-              <span className="text-xs sm:text-sm text-slate-400 font-normal">
+              <span className="text-[11px] sm:text-sm text-slate-400 font-normal">
                 /{hud.totalLaps}
               </span>
             </div>
           </div>
 
-          <div>
-            <div className="text-[10px] sm:text-xs text-slate-400">
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-xs text-slate-400 truncate max-w-[96px] sm:max-w-none">
               {THEMES[raceConfig.theme].shortLabel} · {DIFFICULTIES[raceConfig.difficulty].label}
             </div>
             <div className="font-mono-num text-sm sm:text-lg font-bold leading-none text-cyan-300">
@@ -142,7 +142,7 @@ export const RaceHud: React.FC<RaceHudProps> = ({
         </div>
 
         {/* Right: Speedometer + Minimap + Pause / Mute */}
-        <div className="flex items-start gap-2 pointer-events-auto">
+        <div className="flex items-start gap-1.5 sm:gap-2 shrink-0 pointer-events-auto">
           <div className="hidden md:flex flex-col items-end justify-center bg-slate-950/84 border border-white/15 rounded-xl px-3 py-2 shadow-lg">
             <span className="text-[10px] text-slate-400">目前時速</span>
             <span className="font-mono-num text-xl font-bold text-white leading-none">
@@ -182,21 +182,21 @@ export const RaceHud: React.FC<RaceHudProps> = ({
               type="button"
               onClick={onToggleMute}
               aria-label={muted ? '開啟聲音' : '靜音'}
-              className="w-11 h-11 flex items-center justify-center bg-slate-950/84 hover:bg-slate-900 border border-white/15 rounded-xl text-white transition-colors cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-slate-950/84 hover:bg-slate-900 border border-white/15 rounded-xl text-white transition-colors cursor-pointer"
             >
               {muted ? (
-                <VolumeX className="w-5 h-5 text-rose-400" />
+                <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400" />
               ) : (
-                <Volume2 className="w-5 h-5 text-cyan-400" />
+                <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
               )}
             </button>
 
             <button
               type="button"
               onClick={onPause}
-              className="h-11 px-3 flex items-center gap-1.5 bg-slate-950/84 hover:bg-slate-900 border border-white/15 rounded-xl text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="h-10 sm:h-11 px-2.5 sm:px-3 flex items-center gap-1 sm:gap-1.5 bg-slate-950/84 hover:bg-slate-900 border border-white/15 rounded-xl text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Pause className="w-4 h-4" />
+              <Pause className="w-4 h-4 shrink-0" />
               <span>暫停</span>
             </button>
           </div>
@@ -234,132 +234,250 @@ export const RaceHud: React.FC<RaceHudProps> = ({
         </div>
       )}
 
-      {/* Bottom Controls: Landscape-first left/right clusters, adaptive for portrait */}
-      <div className="mt-auto flex items-end justify-between gap-2 sm:gap-4">
-        {/* Left Control Cluster: Left/Right Steering + Gyro Status & Calibrate */}
-        <div className="flex flex-col gap-2 pointer-events-auto">
-          {/* Gyroscope mini bar */}
-          <div className="flex items-center gap-1.5 bg-slate-950/82 border border-white/15 rounded-xl px-2.5 py-1.5">
-            <button
-              type="button"
-              onClick={onToggleGyro}
-              className={`flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-                gyroEnabled
-                  ? 'bg-emerald-500/25 text-emerald-300'
-                  : 'bg-slate-800 text-slate-300'
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>{gyroEnabled ? '陀螺儀中' : '陀螺儀關'}</span>
-            </button>
+      {/* Bottom Controls: Dedicated stacked rows for portrait so buttons never overflow horizontally */}
+      {isPortrait ? (
+        <div className="mt-auto flex flex-col gap-2 w-full min-w-0">
+          {/* Upper utility row: Speedometer + Gyro bar (left) and single-use Nitro (right) */}
+          <div className="flex items-end justify-between gap-2 w-full min-w-0">
+            <div className="flex flex-col items-start gap-1.5 min-w-0 pointer-events-auto">
+              <div className="bg-slate-950/82 border border-white/15 rounded-xl px-2.5 py-1 flex items-baseline gap-1 shrink-0">
+                <span className="font-mono-num text-base font-bold text-white leading-none">
+                  {hud.speedKmh}
+                </span>
+                <span className="text-[10px] text-slate-400">km/h</span>
+              </div>
 
-            {gyroEnabled && (
-              <>
-                <div className="w-16 h-2 bg-slate-800 rounded-full relative overflow-hidden">
-                  <div
-                    className="absolute top-0 bottom-0 w-2 bg-cyan-400 rounded-full transition-transform duration-75"
-                    style={{
-                      left: 'calc(50% - 4px)',
-                      transform: `translateX(${Math.round(hud.gyroEffectiveSteer * 26)}px)`,
-                    }}
-                  />
-                </div>
+              <div className="flex items-center gap-1 max-w-full bg-slate-950/82 border border-white/15 rounded-xl px-2 py-1.5">
                 <button
                   type="button"
-                  onClick={onCalibrateGyro}
-                  className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 bg-slate-800 rounded cursor-pointer whitespace-nowrap"
+                  onClick={onToggleGyro}
+                  className={`flex items-center gap-1 text-[11px] font-bold px-1.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    gyroEnabled
+                      ? 'bg-emerald-500/25 text-emerald-300'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
                 >
-                  水平校正
+                  <Compass className="w-3.5 h-3.5 shrink-0" />
+                  <span>{gyroEnabled ? '陀螺儀中' : '陀螺儀關'}</span>
                 </button>
-              </>
-            )}
-          </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+                {gyroEnabled && (
+                  <>
+                    <div className="w-10 h-2 bg-slate-800 rounded-full relative overflow-hidden shrink-0">
+                      <div
+                        className="absolute top-0 bottom-0 w-2 bg-cyan-400 rounded-full transition-transform duration-75"
+                        style={{
+                          left: 'calc(50% - 4px)',
+                          transform: `translateX(${Math.round(hud.gyroEffectiveSteer * 16)}px)`,
+                        }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onCalibrateGyro}
+                      className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 bg-slate-800 rounded cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      校正
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
             <button
               type="button"
-              {...bindTouchHold('steerLeft')}
-              aria-label="左轉"
-              className="touch-control-btn w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-cyan-600/80 border-2 border-white/25 active:border-cyan-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              disabled={hud.nitroUsed || hud.phase !== 'racing'}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                onTriggerNitro();
+              }}
+              className={`pointer-events-auto touch-control-btn shrink-0 px-3 h-14 min-w-[74px] flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 font-bold shadow-lg transition-transform cursor-pointer ${
+                hud.nitroActive
+                  ? 'bg-amber-500 border-yellow-200 text-slate-950 scale-105'
+                  : hud.nitroUsed
+                  ? 'bg-slate-900/75 border-white/10 text-slate-500 cursor-not-allowed'
+                  : 'bg-amber-500/90 hover:bg-amber-400 active:scale-95 border-amber-200 text-slate-950'
+              }`}
             >
-              <ArrowLeft className="w-7 h-7 sm:w-8 sm:h-8" />
-              <span className="text-[11px] font-bold">左轉</span>
-            </button>
-
-            <button
-              type="button"
-              {...bindTouchHold('steerRight')}
-              aria-label="右轉"
-              className="touch-control-btn w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-cyan-600/80 border-2 border-white/25 active:border-cyan-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
-            >
-              <ArrowRight className="w-7 h-7 sm:w-8 sm:h-8" />
-              <span className="text-[11px] font-bold">右轉</span>
+              <Zap className="w-4 h-4 fill-current" />
+              <span className="text-[11px] font-extrabold whitespace-nowrap leading-none">
+                {hud.nitroActive ? '加速中' : hud.nitroUsed ? '已使用' : '加速器'}
+              </span>
+              {!hud.nitroUsed && (
+                <span className="text-[9px] font-bold leading-none">限 1 次</span>
+              )}
             </button>
           </div>
-        </div>
 
-        {/* Center-bottom mobile speedometer */}
-        <div className="md:hidden mb-1 bg-slate-950/82 border border-white/15 rounded-xl px-3 py-1.5 text-center">
-          <span className="font-mono-num text-lg font-bold text-white">
-            {hud.speedKmh}
-          </span>
-          <span className="text-[10px] text-slate-400 ml-1">km/h</span>
-        </div>
+          {/* Primary thumb driving row: guaranteed to fit within 320px portrait screens */}
+          <div className="flex items-end justify-between gap-1.5 w-full min-w-0 pointer-events-auto">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                {...bindTouchHold('steerLeft')}
+                aria-label="左轉"
+                className="touch-control-btn w-14 h-14 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-cyan-600/80 border-2 border-white/25 active:border-cyan-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowLeft className="w-6 h-6" />
+                <span className="text-[10px] font-bold leading-none">左轉</span>
+              </button>
 
-        {/* Right Control Cluster: Single-use Nitro + Reverse + Forward */}
-        <div
-          className={`flex ${
-            isPortrait ? 'flex-col items-end gap-2' : 'items-end gap-2 sm:gap-3'
-          } pointer-events-auto`}
-        >
-          {/* Single-Use Nitro Booster */}
-          <button
-            type="button"
-            disabled={hud.nitroUsed || hud.phase !== 'racing'}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              onTriggerNitro();
-            }}
-            className={`touch-control-btn px-3.5 h-14 sm:h-20 min-w-[76px] sm:min-w-[88px] flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 font-bold shadow-lg transition-transform cursor-pointer ${
-              hud.nitroActive
-                ? 'bg-amber-500 border-yellow-200 text-slate-950 scale-105'
-                : hud.nitroUsed
-                ? 'bg-slate-900/75 border-white/10 text-slate-500 cursor-not-allowed'
-                : 'bg-amber-500/90 hover:bg-amber-400 active:scale-95 border-amber-200 text-slate-950'
-            }`}
-          >
-            <Zap className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
-            <span className="text-xs font-extrabold whitespace-nowrap">
-              {hud.nitroActive ? '加速中' : hud.nitroUsed ? '已使用' : '加速器'}
+              <button
+                type="button"
+                {...bindTouchHold('steerRight')}
+                aria-label="右轉"
+                className="touch-control-btn w-14 h-14 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-cyan-600/80 border-2 border-white/25 active:border-cyan-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowRight className="w-6 h-6" />
+                <span className="text-[10px] font-bold leading-none">右轉</span>
+              </button>
+            </div>
+
+            <div className="flex items-end gap-1.5 shrink-0">
+              <button
+                type="button"
+                {...bindTouchHold('backward')}
+                aria-label="後退"
+                className="touch-control-btn w-14 h-14 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-rose-600/80 border-2 border-white/25 active:border-rose-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowDown className="w-6 h-6" />
+                <span className="text-[10px] font-bold leading-none">後退</span>
+              </button>
+
+              <button
+                type="button"
+                {...bindTouchHold('forward')}
+                aria-label="前進"
+                className="touch-control-btn w-16 h-16 flex flex-col items-center justify-center gap-0.5 bg-emerald-600/90 active:bg-emerald-500 border-2 border-emerald-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowUp className="w-7 h-7" />
+                <span className="text-xs font-extrabold leading-none">前進</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-auto flex items-end justify-between gap-2 sm:gap-4 w-full min-w-0">
+          {/* Left Control Cluster: Left/Right Steering + Gyro Status & Calibrate */}
+          <div className="flex flex-col gap-2 pointer-events-auto shrink-0">
+            {/* Gyroscope mini bar */}
+            <div className="flex items-center gap-1.5 bg-slate-950/82 border border-white/15 rounded-xl px-2.5 py-1.5">
+              <button
+                type="button"
+                onClick={onToggleGyro}
+                className={`flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  gyroEnabled
+                    ? 'bg-emerald-500/25 text-emerald-300'
+                    : 'bg-slate-800 text-slate-300'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>{gyroEnabled ? '陀螺儀中' : '陀螺儀關'}</span>
+              </button>
+
+              {gyroEnabled && (
+                <>
+                  <div className="w-16 h-2 bg-slate-800 rounded-full relative overflow-hidden">
+                    <div
+                      className="absolute top-0 bottom-0 w-2 bg-cyan-400 rounded-full transition-transform duration-75"
+                      style={{
+                        left: 'calc(50% - 4px)',
+                        transform: `translateX(${Math.round(hud.gyroEffectiveSteer * 26)}px)`,
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onCalibrateGyro}
+                    className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 bg-slate-800 rounded cursor-pointer whitespace-nowrap"
+                  >
+                    水平校正
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                {...bindTouchHold('steerLeft')}
+                aria-label="左轉"
+                className="touch-control-btn w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-cyan-600/80 border-2 border-white/25 active:border-cyan-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowLeft className="w-7 h-7 sm:w-8 sm:h-8" />
+                <span className="text-[11px] font-bold">左轉</span>
+              </button>
+
+              <button
+                type="button"
+                {...bindTouchHold('steerRight')}
+                aria-label="右轉"
+                className="touch-control-btn w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-cyan-600/80 border-2 border-white/25 active:border-cyan-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowRight className="w-7 h-7 sm:w-8 sm:h-8" />
+                <span className="text-[11px] font-bold">右轉</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Center-bottom mobile speedometer (only on landscape phones wide enough) */}
+          <div className="hidden sm:block md:hidden mb-1 bg-slate-950/82 border border-white/15 rounded-xl px-3 py-1.5 text-center shrink-0">
+            <span className="font-mono-num text-lg font-bold text-white">
+              {hud.speedKmh}
             </span>
-            {!hud.nitroUsed && (
-              <span className="text-[10px] font-bold leading-none">限 1 次</span>
-            )}
-          </button>
+            <span className="text-[10px] text-slate-400 ml-1">km/h</span>
+          </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right Control Cluster: Single-use Nitro + Reverse + Forward */}
+          <div className="flex items-end gap-2 sm:gap-3 pointer-events-auto shrink-0">
             <button
               type="button"
-              {...bindTouchHold('backward')}
-              aria-label="後退"
-              className="touch-control-btn w-15 h-16 sm:w-18 sm:h-20 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-rose-600/80 border-2 border-white/25 active:border-rose-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              disabled={hud.nitroUsed || hud.phase !== 'racing'}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                onTriggerNitro();
+              }}
+              className={`touch-control-btn px-3 sm:px-3.5 h-16 sm:h-20 min-w-[74px] sm:min-w-[88px] flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 font-bold shadow-lg transition-transform cursor-pointer ${
+                hud.nitroActive
+                  ? 'bg-amber-500 border-yellow-200 text-slate-950 scale-105'
+                  : hud.nitroUsed
+                  ? 'bg-slate-900/75 border-white/10 text-slate-500 cursor-not-allowed'
+                  : 'bg-amber-500/90 hover:bg-amber-400 active:scale-95 border-amber-200 text-slate-950'
+              }`}
             >
-              <ArrowDown className="w-6 h-6 sm:w-7 sm:h-7" />
-              <span className="text-[11px] font-bold">後退</span>
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
+              <span className="text-xs font-extrabold whitespace-nowrap">
+                {hud.nitroActive ? '加速中' : hud.nitroUsed ? '已使用' : '加速器'}
+              </span>
+              {!hud.nitroUsed && (
+                <span className="text-[10px] font-bold leading-none">限 1 次</span>
+              )}
             </button>
 
-            <button
-              type="button"
-              {...bindTouchHold('forward')}
-              aria-label="前進"
-              className="touch-control-btn w-18 h-18 sm:w-22 sm:h-24 flex flex-col items-center justify-center gap-0.5 bg-emerald-600/90 active:bg-emerald-500 border-2 border-emerald-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
-            >
-              <ArrowUp className="w-7 h-7 sm:w-8 sm:h-8" />
-              <span className="text-xs font-extrabold">前進</span>
-            </button>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                {...bindTouchHold('backward')}
+                aria-label="後退"
+                className="touch-control-btn w-15 h-16 sm:w-18 sm:h-20 flex flex-col items-center justify-center gap-0.5 bg-slate-950/84 active:bg-rose-600/80 border-2 border-white/25 active:border-rose-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowDown className="w-6 h-6 sm:w-7 sm:h-7" />
+                <span className="text-[11px] font-bold">後退</span>
+              </button>
+
+              <button
+                type="button"
+                {...bindTouchHold('forward')}
+                aria-label="前進"
+                className="touch-control-btn w-18 h-18 sm:w-22 sm:h-24 flex flex-col items-center justify-center gap-0.5 bg-emerald-600/90 active:bg-emerald-500 border-2 border-emerald-300 rounded-2xl text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              >
+                <ArrowUp className="w-7 h-7 sm:w-8 sm:h-8" />
+                <span className="text-xs font-extrabold">前進</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

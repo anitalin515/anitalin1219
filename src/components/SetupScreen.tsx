@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Compass,
   Play,
@@ -12,6 +12,8 @@ import {
 import {
   CHARACTER_STYLES,
   DIFFICULTIES,
+  getGenderLabel,
+  getStyleTitle,
   THEMES,
   validateDriverName,
 } from '../data/gameCatalog';
@@ -61,6 +63,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   onStartRace,
   isPortrait,
 }) => {
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const nameCheck = validateDriverName(driverName);
   const styleDef = CHARACTER_STYLES[style];
   const diffCfg = DIFFICULTIES[raceConfig.difficulty];
@@ -71,6 +74,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitAttempted(true);
     if (nameCheck.valid) {
       onStartRace();
     }
@@ -139,6 +143,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       {/* Main Setup Grid: Left Driver Card & Right Difficulty + Random Theme Info */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="w-full max-w-5xl mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 max-h-[calc(100vh-135px)] overflow-y-auto custom-scroll pointer-events-auto pr-0.5"
       >
         {/* Left Panel: Driver Registration & Random Character Style */}
@@ -154,42 +159,47 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             {/* Name Input */}
             <div>
               <label htmlFor="driver-name" className="block text-xs font-medium text-slate-300 mb-1">
-                駕駛員姓名
+                駕駛員姓名（必填，請自行輸入）
               </label>
               <input
                 id="driver-name"
                 type="text"
                 maxLength={12}
+                required
                 value={driverName}
                 onChange={(e) => onDriverNameChange(e.target.value)}
-                placeholder="例如：小風、Turbo01"
-                className="w-full px-3.5 py-2.5 min-h-[44px] bg-slate-900 border border-white/20 focus:border-cyan-400 rounded-xl text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-colors"
+                placeholder="請輸入中文、英文或數字"
+                className={`w-full px-3.5 py-2.5 min-h-[44px] bg-slate-900 border rounded-xl text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-colors ${
+                  !nameCheck.valid && (driverName.length > 0 || submitAttempted)
+                    ? 'border-rose-400 focus:border-rose-400'
+                    : 'border-white/20 focus:border-cyan-400'
+                }`}
               />
-              {!nameCheck.valid && driverName.length > 0 && (
+              {!nameCheck.valid && (driverName.length > 0 || submitAttempted) && (
                 <p className="text-xs text-rose-400 mt-1">{nameCheck.error}</p>
               )}
             </div>
 
-            {/* Gender Selection */}
+            {/* Gender / Character Type Selection */}
             <div>
               <span className="block text-xs font-medium text-slate-300 mb-1.5">
-                駕駛員性別（依性別隨機配對人物風格）
+                性別與角色類型（依選擇隨機配對風格）
               </span>
-              <div className="grid grid-cols-2 gap-2">
-                {(['female', 'male'] as Gender[]).map((g) => {
+              <div className="grid grid-cols-3 gap-2">
+                {(['female', 'male', 'cartoon'] as Gender[]).map((g) => {
                   const active = gender === g;
                   return (
                     <button
                       key={g}
                       type="button"
                       onClick={() => onGenderChange(g)}
-                      className={`py-2.5 px-3 min-h-[44px] rounded-xl text-sm font-bold border transition-colors cursor-pointer ${
+                      className={`py-2.5 px-2 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
                           : 'bg-slate-900 border-white/10 text-slate-300 hover:bg-slate-800'
                       }`}
                     >
-                      {g === 'female' ? '女性車手' : '男性車手'}
+                      {getGenderLabel(g)}
                     </button>
                   );
                 })}
@@ -204,7 +214,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   <span className="font-bold text-amber-300">{styleDef.label}</span>
                   <span aria-hidden="true">·</span>
                   <span className="truncate">
-                    {gender === 'male' ? styleDef.maleTitle : styleDef.femaleTitle}
+                    {getStyleTitle(styleDef, gender)}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1 line-clamp-2">
@@ -253,15 +263,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
             <button
               type="submit"
-              disabled={!nameCheck.valid}
               className={`w-full flex items-center justify-center gap-2 py-3.5 px-6 min-h-[52px] rounded-xl font-display text-lg font-bold tracking-wider transition-transform active:scale-[0.98] cursor-pointer ${
                 nameCheck.valid
                   ? 'bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/30'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
               }`}
             >
               <Play className="w-5 h-5 fill-current" />
-              <span>開始競速（3 圈 / 10 台對決）</span>
+              <span>{nameCheck.valid ? '開始競速（3 圈 / 10 台對決）' : '請先輸入姓名後開始競速'}</span>
             </button>
           </div>
         </div>

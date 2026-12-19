@@ -74,9 +74,7 @@ function pickRandomTheme(exclude?: ThemeId): ThemeId {
 export default function App() {
   const savedPref = useMemo(() => loadDriverPref(), []);
 
-  const [driverName, setDriverName] = useState<string>(
-    savedPref.name || '極速小風'
-  );
+  const [driverName, setDriverName] = useState<string>('');
   const [gender, setGender] = useState<Gender>(savedPref.gender);
   const [style, setStyle] = useState<CharacterStyle>(() =>
     pickRandomStyleForGender(savedPref.gender)

@@ -346,39 +346,77 @@ export function buildKart(
   handR.position.set(0.19, 0.42, 0.45);
   driverBody.add(armL, handL, armR, handR);
 
-  // Expressive Anime Head Group (large enough to read clearly in 3rd-person)
+  // Expressive Anime / Cartoon Head Group (large enough to read clearly in 3rd-person)
   const driverHead = new THREE.Group();
   driverHead.position.set(0, 0.92, 0.02);
+  if (driver.gender === 'cartoon') {
+    driverHead.scale.setScalar(1.16);
+  }
   driverBody.add(driverHead);
 
   const headGeo = track(new THREE.SphereGeometry(0.36, 18, 16));
-  const head = new THREE.Mesh(headGeo, skinMat);
+  const head = new THREE.Mesh(
+    headGeo,
+    driver.gender === 'cartoon' ? hairMat : skinMat
+  );
   head.castShadow = true;
   driverHead.add(head);
 
-  // Anime Eyes on Front (+Z)
-  const eyeGeo = track(new THREE.SphereGeometry(0.055, 8, 8));
+  if (driver.gender === 'cartoon') {
+    // Round cartoon mascot ears + cream snout + rosy cheeks
+    const mEarGeo = track(new THREE.SphereGeometry(0.16, 12, 10));
+    const mEarL = new THREE.Mesh(mEarGeo, hairMat);
+    mEarL.position.set(-0.29, 0.31, -0.02);
+    const mEarR = new THREE.Mesh(mEarGeo, hairMat);
+    mEarR.position.set(0.29, 0.31, -0.02);
+    const innerEarGeo = track(new THREE.SphereGeometry(0.085, 10, 8));
+    const innerL = new THREE.Mesh(innerEarGeo, secondaryMat);
+    innerL.position.set(-0.29, 0.31, 0.08);
+    const innerR = new THREE.Mesh(innerEarGeo, secondaryMat);
+    innerR.position.set(0.29, 0.31, 0.08);
+    const snoutGeo = track(new THREE.SphereGeometry(0.16, 12, 10));
+    snoutGeo.scale(1.25, 0.85, 0.8);
+    const snout = new THREE.Mesh(snoutGeo, secondaryMat);
+    snout.position.set(0, -0.09, 0.3);
+    const noseGeo = track(new THREE.SphereGeometry(0.055, 8, 8));
+    const nose = new THREE.Mesh(noseGeo, eyeMat);
+    nose.position.set(0, -0.05, 0.43);
+    const cheekMat = track(new THREE.MeshBasicMaterial({ color: '#FB7185' }));
+    const cheekGeo = track(new THREE.SphereGeometry(0.06, 8, 8));
+    const cheekL = new THREE.Mesh(cheekGeo, cheekMat);
+    cheekL.position.set(-0.22, -0.06, 0.28);
+    const cheekR = new THREE.Mesh(cheekGeo, cheekMat);
+    cheekR.position.set(0.22, -0.06, 0.28);
+    const tailBallGeo = track(new THREE.SphereGeometry(0.15, 10, 10));
+    const tailBall = new THREE.Mesh(tailBallGeo, secondaryMat);
+    tailBall.position.set(0, 0.14, -0.36);
+    driverHead.add(mEarL, mEarR, innerL, innerR, snout, nose, cheekL, cheekR);
+    driverBody.add(tailBall);
+  } else {
+    // Full Back & Top Anime Hair Shell (so head looks vivid & styled from behind!)
+    const hairCapGeo = track(
+      new THREE.SphereGeometry(0.385, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.65)
+    );
+    const hairCap = new THREE.Mesh(hairCapGeo, hairMat);
+    hairCap.rotation.x = -0.35;
+    hairCap.castShadow = true;
+    driverHead.add(hairCap);
+
+    const backHairGeo = track(
+      new THREE.SphereGeometry(0.385, 16, 14, Math.PI * 0.65, Math.PI * 1.7, 0.15, Math.PI * 0.72)
+    );
+    const backHair = new THREE.Mesh(backHairGeo, hairMat);
+    backHair.rotation.y = Math.PI / 2;
+    driverHead.add(backHair);
+  }
+
+  // Anime / Cartoon Eyes on Front (+Z)
+  const eyeGeo = track(new THREE.SphereGeometry(driver.gender === 'cartoon' ? 0.068 : 0.055, 8, 8));
   const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeL.position.set(-0.13, 0.02, 0.33);
+  eyeL.position.set(-0.13, 0.03, 0.335);
   const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeR.position.set(0.13, 0.02, 0.33);
+  eyeR.position.set(0.13, 0.03, 0.335);
   driverHead.add(eyeL, eyeR);
-
-  // Full Back & Top Anime Hair Shell (so head looks vivid & styled from behind!)
-  const hairCapGeo = track(
-    new THREE.SphereGeometry(0.385, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.65)
-  );
-  const hairCap = new THREE.Mesh(hairCapGeo, hairMat);
-  hairCap.rotation.x = -0.35;
-  hairCap.castShadow = true;
-  driverHead.add(hairCap);
-
-  const backHairGeo = track(
-    new THREE.SphereGeometry(0.385, 16, 14, Math.PI * 0.65, Math.PI * 1.7, 0.15, Math.PI * 0.72)
-  );
-  const backHair = new THREE.Mesh(backHairGeo, hairMat);
-  backHair.rotation.y = Math.PI / 2;
-  driverHead.add(backHair);
 
   // Goggle band around head + front goggles perched on forehead
   const bandGeo = track(new THREE.CylinderGeometry(0.395, 0.395, 0.09, 18, 1, true));

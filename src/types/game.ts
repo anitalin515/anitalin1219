@@ -1,4 +1,4 @@
-export type Gender = 'male' | 'female';
+export type Gender = 'male' | 'female' | 'cartoon';
 
 export type CharacterStyle = 'cute' | 'youthful' | 'sexy' | 'handsome' | 'elite';
 
